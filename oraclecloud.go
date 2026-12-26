@@ -3,9 +3,9 @@ package oraclecloud
 import (
 	"fmt"
 
-	libdnsoraclecloud "github.com/libdns/oraclecloud"
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/caddyconfig/caddyfile"
+	libdnsoraclecloud "github.com/libdns/oraclecloud"
 )
 
 // Provider wraps the libdns Oracle Cloud provider as a Caddy module.

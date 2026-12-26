@@ -1,0 +1,12 @@
+example.com, *.example.com {
+	tls {
+		dns oraclecloud {
+			auth config_file
+			config_file {env.OCI_CLI_CONFIG_FILE}
+			config_profile DEFAULT
+			region us-ashburn-1
+		}
+	}
+
+	respond "OK"
+}

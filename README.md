@@ -1,6 +1,6 @@
 # Oracle Cloud Infrastructure DNS Provider for Caddy-DNS
 
-This package provides an OCI DNS provider module for [Caddy](https://github.com/caddyserver/caddy) backed by [`github.com/Djelibeybi/libdns-oraclecloud`](https://github.com/Djelibeybi/libdns-oraclecloud).
+This package provides an OCI DNS provider module for [Caddy](https://github.com/caddyserver/caddy) backed by [`github.com/libdns/oraclecloud`](https://github.com/libdns/oraclecloud).
 
 ## Caddy module name
 
@@ -13,14 +13,14 @@ dns.providers.oraclecloud
 Build Caddy with:
 
 ```sh
-xcaddy build --with github.com/Djelibeybi/caddy-dns-oraclecloud
+xcaddy build --with github.com/caddy-dns/oraclecloud
 ```
 
-This module currently requires Go 1.25 or newer because the pinned Caddy and `libdns-oraclecloud` versions both require it.
+This module requires Go 1.26 or newer, because Caddy and the OCI Go SDK both require it.
 
 ## Configuration
 
-The wrapper exposes the underlying `libdns-oraclecloud` provider fields directly. Supported auth modes are:
+The wrapper exposes the underlying `libdns/oraclecloud` provider fields directly. Supported auth modes are:
 
 - `auto` or empty
 - `api_key`
@@ -125,7 +125,8 @@ All string fields support Caddy placeholders such as `{env.OCI_CLI_REGION}`.
 ## Notes
 
 - `compartment_id` is only needed if you use the underlying provider's `ListZones` capability; it is not required for standard ACME DNS challenge flows.
-- For authentication details and provider behavior, see the [`libdns-oraclecloud` README](https://github.com/Djelibeybi/libdns-oraclecloud).
+- OCI rejects `HTTPS` records, so Caddy can't publish Encrypted ClientHello keys through this module.
+- For authentication details and provider behavior, see the [`libdns/oraclecloud` README](https://github.com/libdns/oraclecloud).
 
 ## Versioning
 

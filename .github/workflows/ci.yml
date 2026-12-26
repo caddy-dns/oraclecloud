@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         go-version:
-          - '1.25'
+          - '1.26'
           - stable
 
     steps:
@@ -39,8 +39,43 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
 
+      - name: Check formatting
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+
+      - name: Run go vet
+        run: go vet ./...
+
       - name: Build package
         run: go build ./...
 
       - name: Run tests
-        run: go test ./...
+        run: go test -race ./...
+
+  caddy:
+    name: Caddy build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          check-latest: true
+
+      - name: Build Caddy with this module
+        run: |
+          caddy_version="$(go list -m -f '{{.Version}}' github.com/caddyserver/caddy/v2)"
+          go run github.com/caddyserver/xcaddy/cmd/xcaddy@v0.4.7 build "$caddy_version" \
+            --with github.com/caddy-dns/oraclecloud="$PWD" \
+            --output "$RUNNER_TEMP/caddy"
+
+      - name: Check that the module is registered
+        run: |
+          "$RUNNER_TEMP/caddy" list-modules | grep -Fx dns.providers.oraclecloud
+
+      - name: Validate a Caddyfile that uses the module
+        run: |
+          "$RUNNER_TEMP/caddy" validate --config testdata/Caddyfile
